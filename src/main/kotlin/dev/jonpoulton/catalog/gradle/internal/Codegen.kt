@@ -33,12 +33,19 @@ internal class Codegen(
     val resourceEntries =
       sourceSetDirs
         .asSequence()
-        .flatMap { it.walk() }
-        .filterNot { it.isDirectory }
+        .flatMapIndexed { index, root ->
+          root.walk().filterNot { it.isDirectory }.map { IndexedFile(index, root, it) }
+        }
         // walk() follows the file system's order, which differs between OSes. Unqualified
         // folders like "values" go first, so their copy of each resource is kept
-        .sortedWith(compareBy({ '-' in it.parentFile.name }, { it.invariantSeparatorsPath }))
-        .flatMap { it.toResourceEntries(errors::add) }
+        .sortedWith(
+          compareBy(
+            { '-' in it.file.parentFile.name },
+            { it.rootIndex },
+            { it.file.relativeTo(it.root).invariantSeparatorsPath },
+          ),
+        )
+        .flatMap { it.file.toResourceEntries(errors::add) }
         .distinctBy { it.name } // group by name to eliminate alternative resources
         .toList()
 
@@ -114,6 +121,8 @@ internal class Codegen(
 
       else -> null
     }
+
+  private class IndexedFile(val rootIndex: Int, val root: File, val file: File)
 
   private companion object {
     val VALID_BITMAP_EXTENSIONS =
