@@ -48,6 +48,8 @@ class QualifiedResourcesScenario : CatalogScenarioTest() {
         .trimIndent(),
     )
 
+    // The arg type differs from values/ on purpose, so the generated signature shows which copy
+    // was kept. "values-de/" also sorts before "values/" by plain path, which a naive sort would pick
     ("src" / "main" / "res" / "values-de" / "strings.xml")(
       $$"""
       <resources>
