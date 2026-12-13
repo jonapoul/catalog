@@ -35,6 +35,9 @@ internal class Codegen(
         .asSequence()
         .flatMap { it.walk() }
         .filterNot { it.isDirectory }
+        // walk() follows the file system's order, which differs between OSes. Unqualified
+        // folders like "values" go first, so their copy of each resource is kept
+        .sortedWith(compareBy({ '-' in it.parentFile.name }, { it.invariantSeparatorsPath }))
         .flatMap { it.toResourceEntries(errors::add) }
         .distinctBy { it.name } // group by name to eliminate alternative resources
         .toList()

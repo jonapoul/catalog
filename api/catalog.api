@@ -57,6 +57,7 @@ public abstract class dev/jonpoulton/catalog/gradle/GenerateKmpResourcesTask : d
 public abstract class dev/jonpoulton/catalog/gradle/GenerateResourcesTask : org/gradle/api/tasks/SourceTask {
 	public fun <init> ()V
 	public abstract fun getOutputDirectory ()Lorg/gradle/api/file/DirectoryProperty;
+	public fun getSource ()Lorg/gradle/api/file/FileTree;
 }
 
 public abstract interface class dev/jonpoulton/catalog/gradle/NameTransform {
